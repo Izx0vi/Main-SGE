@@ -1,0 +1,914 @@
+-- ====================================================
+--   SUPER GOD EXECUTOR VISUAL PANEL (V3.2 FULL)
+--   PART 1: CORE UI, LOBBY, HUB (FULL), EXECUTOR
+-- ====================================================
+
+local CoreGui = game:GetService("CoreGui")
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+local LocalPlayer = Players.LocalPlayer
+
+if CoreGui:FindFirstChild("SuperGodExecutorV3") then
+    CoreGui:FindFirstChild("SuperGodExecutorV3"):Destroy()
+end
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "SuperGodExecutorV3"
+ScreenGui.Parent = CoreGui
+ScreenGui.ResetOnSpawn = false
+_G.SGE_ScreenGui = ScreenGui
+
+function _G.CreateNotify(title, msg)
+    local NotifFrame = Instance.new("Frame")
+    NotifFrame.Size = UDim2.new(0, 200, 0, 50)
+    NotifFrame.Position = UDim2.new(1, 10, 0.85, 0)
+    NotifFrame.BackgroundColor3 = Color3.fromRGB(5, 5, 5)
+    NotifFrame.BorderColor3 = Color3.fromRGB(255, 0, 0)
+    NotifFrame.BorderSizePixel = 1
+    NotifFrame.Parent = _G.SGE_ScreenGui
+
+    local NotifTitle = Instance.new("TextLabel", NotifFrame)
+    NotifTitle.Size = UDim2.new(1, -10, 0, 18)
+    NotifTitle.Position = UDim2.new(0, 5, 0, 2)
+    NotifTitle.BackgroundTransparency = 1
+    NotifTitle.Font = Enum.Font.Code
+    NotifTitle.Text = "[SGE] " .. title
+    NotifTitle.TextColor3 = Color3.fromRGB(255, 0, 0)
+    NotifTitle.TextSize = 12
+    NotifTitle.TextXAlignment = Enum.TextXAlignment.Left
+
+    local NotifText = Instance.new("TextLabel", NotifFrame)
+    NotifText.Size = UDim2.new(1, -10, 0, 25)
+    NotifText.Position = UDim2.new(0, 5, 0, 20)
+    NotifText.BackgroundTransparency = 1
+    NotifText.Font = Enum.Font.SourceSans
+    NotifText.Text = msg
+    NotifText.TextColor3 = Color3.fromRGB(255, 255, 255)
+    NotifText.TextSize = 12
+    NotifText.TextXAlignment = Enum.TextXAlignment.Left
+
+    TweenService:Create(NotifFrame, TweenInfo.new(0.3), {Position = UDim2.new(1, -210, 0.85, 0)}):Play()
+    task.delay(3, function()
+        local t = TweenService:Create(NotifFrame, TweenInfo.new(0.3), {Position = UDim2.new(1, 10, 0.85, 0)})
+        t:Play()
+        t.Completed:Connect(function() NotifFrame:Destroy() end)
+    end)
+end
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Parent = ScreenGui
+MainFrame.BackgroundColor3 = Color3.fromRGB(5, 5, 5)
+MainFrame.BorderColor3 = Color3.fromRGB(255, 255, 255)
+MainFrame.BorderSizePixel = 2
+MainFrame.Position = UDim2.new(0.3, 0, 0.25, 0)
+MainFrame.Size = UDim2.new(0, 520, 0, 360)
+MainFrame.Active = true
+MainFrame.Draggable = true 
+MainFrame.Visible = false
+_G.SGE_MainFrame = MainFrame
+
+local MinimizedIcon = Instance.new("TextButton")
+MinimizedIcon.Parent = ScreenGui
+MinimizedIcon.BackgroundColor3 = Color3.fromRGB(200, 70, 70)
+MinimizedIcon.Position = UDim2.new(0.1, 0, 0.1, 0)
+MinimizedIcon.Size = UDim2.new(0, 50, 0, 50)
+MinimizedIcon.Font = Enum.Font.SourceSansBold
+MinimizedIcon.Text = "SGE"
+MinimizedIcon.TextColor3 = Color3.fromRGB(255, 255, 255)
+MinimizedIcon.TextSize = 10
+MinimizedIcon.Visible = false
+MinimizedIcon.Active = true
+MinimizedIcon.Draggable = true
+Instance.new("UICorner", MinimizedIcon).CornerRadius = UDim.new(1, 0)
+local UIBorder = Instance.new("UIStroke", MinimizedIcon)
+UIBorder.Color = Color3.fromRGB(255, 255, 255)
+UIBorder.Thickness = 1.5
+
+MinimizedIcon.MouseButton1Click:Connect(function()
+    MinimizedIcon.Visible = false
+    MainFrame.Visible = true
+end)
+
+local TopCloseBtn = Instance.new("TextButton", MainFrame)
+TopCloseBtn.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+TopCloseBtn.Position = UDim2.new(1, -30, 0, 6)
+TopCloseBtn.Size = UDim2.new(0, 24, 0, 24)
+TopCloseBtn.Font = Enum.Font.SourceSansBold
+TopCloseBtn.Text = "X"
+TopCloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+TopCloseBtn.TextSize = 14
+TopCloseBtn.ZIndex = 10
+TopCloseBtn.MouseButton1Click:Connect(function() ScreenGui:Destroy() end)
+
+local TopMinimizeBtn = Instance.new("TextButton", MainFrame)
+TopMinimizeBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+TopMinimizeBtn.Position = UDim2.new(1, -60, 0, 6)
+TopMinimizeBtn.Size = UDim2.new(0, 24, 0, 24)
+TopMinimizeBtn.Font = Enum.Font.SourceSansBold
+TopMinimizeBtn.Text = "-"
+TopMinimizeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+TopMinimizeBtn.TextSize = 14
+TopMinimizeBtn.ZIndex = 10
+TopMinimizeBtn.MouseButton1Click:Connect(function() 
+    MainFrame.Visible = false
+    MinimizedIcon.Visible = true 
+end)
+
+local Sidebar = Instance.new("Frame", MainFrame)
+Sidebar.Size = UDim2.new(0, 140, 1, 0)
+Sidebar.BackgroundColor3 = Color3.fromRGB(5, 5, 5)
+Sidebar.BorderSizePixel = 0
+
+local SepLine = Instance.new("Frame", Sidebar)
+SepLine.Size = UDim2.new(0, 2, 1, 0)
+SepLine.Position = UDim2.new(1, 0, 0, 0)
+SepLine.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+SepLine.BorderSizePixel = 0
+
+local SidebarSGETitle = Instance.new("TextLabel", Sidebar)
+SidebarSGETitle.Size = UDim2.new(1, -5, 0, 45)
+SidebarSGETitle.Position = UDim2.new(0, 10, 0, 5)
+SidebarSGETitle.BackgroundTransparency = 1
+SidebarSGETitle.Font = Enum.Font.SourceSansBold
+SidebarSGETitle.Text = "SGE"
+SidebarSGETitle.TextColor3 = Color3.fromRGB(200, 30, 30)
+SidebarSGETitle.TextSize = 35
+SidebarSGETitle.TextXAlignment = Enum.TextXAlignment.Left
+
+local Underline = Instance.new("Frame", Sidebar)
+Underline.Size = UDim2.new(1, -10, 0, 2)
+Underline.Position = UDim2.new(0, 5, 0, 52)
+Underline.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+Underline.BorderSizePixel = 0
+
+local NavBtnContainer = Instance.new("ScrollingFrame", Sidebar)
+NavBtnContainer.Size = UDim2.new(1, -10, 1, -65)
+NavBtnContainer.Position = UDim2.new(0, 5, 0, 60)
+NavBtnContainer.BackgroundTransparency = 1
+NavBtnContainer.ScrollBarThickness = 2
+NavBtnContainer.CanvasSize = UDim2.new(0, 0, 1.2, 0)
+local NavListLayout = Instance.new("UIListLayout", NavBtnContainer)
+NavListLayout.Padding = UDim.new(0, 5)
+_G.SGE_NavBtnContainer = NavBtnContainer
+
+local ContentFrame = Instance.new("Frame", MainFrame)
+ContentFrame.Size = UDim2.new(1, -150, 1, -10)
+ContentFrame.Position = UDim2.new(0, 145, 0, 5)
+ContentFrame.BackgroundTransparency = 1
+_G.SGE_ContentFrame = ContentFrame
+
+_G.SGE_Menus = {}
+_G.RegisterTab = function(name)
+    local f = Instance.new("Frame", _G.SGE_ContentFrame)
+    f.Size = UDim2.new(1, 0, 1, 0)
+    f.BackgroundTransparency = 1
+    f.Visible = false
+    _G.SGE_Menus[name] = f
+
+    local btn = Instance.new("TextButton", _G.SGE_NavBtnContainer)
+    btn.Size = UDim2.new(1, 0, 0, 30)
+    btn.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+    btn.BorderColor3 = Color3.fromRGB(50, 50, 50)
+    btn.Font = Enum.Font.Code
+    btn.Text = "  " .. name:upper()
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.TextSize = 12
+    btn.TextXAlignment = Enum.TextXAlignment.Left
+
+    btn.MouseButton1Click:Connect(function()
+        for _, frame in pairs(_G.SGE_Menus) do frame.Visible = false end
+        f.Visible = true
+    end)
+    return f
+end
+
+local LobbyFrame = _G.RegisterTab("Lobby")
+local HubFrame = _G.RegisterTab("SGE Hub")
+local ExecutorFrame = _G.RegisterTab("Executor")
+
+LobbyFrame.Visible = true
+
+local WelcomeFrame = Instance.new("Frame", ScreenGui)
+WelcomeFrame.Size = UDim2.new(1, 0, 1, 0)
+WelcomeFrame.BackgroundColor3 = Color3.fromRGB(5, 5, 5)
+WelcomeFrame.ZIndex = 15
+
+local WelcomeText = Instance.new("TextLabel", WelcomeFrame)
+WelcomeText.Size = UDim2.new(1, 0, 1, 0)
+WelcomeText.BackgroundTransparency = 1
+WelcomeText.Font = Enum.Font.SourceSansBold
+WelcomeText.Text = "Welcome Izx0vi :)"
+WelcomeText.TextColor3 = Color3.fromRGB(255, 255, 255)
+WelcomeText.TextSize = 26
+
+task.spawn(function()
+    task.wait(1.5)
+    WelcomeFrame:Destroy()
+    MainFrame.Visible = true
+    _G.CreateNotify("Module Loaded", "SGE Dashboard active. Run Part 2 Now!")
+end)
+
+-- TAB 1: LOBBY
+local AvatarBox = Instance.new("Frame", LobbyFrame)
+AvatarBox.Size = UDim2.new(0, 100, 0, 100)
+AvatarBox.Position = UDim2.new(0, 10, 0, 40)
+AvatarBox.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+AvatarBox.BorderColor3 = Color3.fromRGB(130, 80, 180)
+AvatarBox.BorderSizePixel = 2
+
+local AvatarImage = Instance.new("ImageLabel", AvatarBox)
+AvatarImage.Size = UDim2.new(1, 0, 1, 0)
+AvatarImage.BackgroundTransparency = 1
+AvatarImage.Image = "https://www.roblox.com/headshot-thumbnail/image?userId="..LocalPlayer.UserId.."&width=150&height=150&format=png"
+
+local ProfileName = Instance.new("TextLabel", LobbyFrame)
+ProfileName.Size = UDim2.new(0, 100, 0, 20)
+ProfileName.Position = UDim2.new(0, 10, 0, 145)
+ProfileName.BackgroundTransparency = 1
+ProfileName.Font = Enum.Font.SourceSansBold
+ProfileName.Text = "Izx0vi"
+ProfileName.TextColor3 = Color3.fromRGB(200, 70, 70)
+ProfileName.TextSize = 13
+
+local InfoListFrame = Instance.new("Frame", LobbyFrame)
+InfoListFrame.Size = UDim2.new(1, -125, 0, 160)
+InfoListFrame.Position = UDim2.new(0, 120, 0, 40)
+InfoListFrame.BackgroundTransparency = 1
+Instance.new("UIListLayout", InfoListFrame).Padding = UDim.new(0, 1)
+
+local function AddInfoLine(text, color)
+    local lbl = Instance.new("TextLabel", InfoListFrame)
+    lbl.Size = UDim2.new(1, 0, 0, 16)
+    lbl.BackgroundTransparency = 1
+    lbl.Font = Enum.Font.SourceSans
+    lbl.Text = text
+    lbl.TextColor3 = color
+    lbl.TextSize = 14
+    lbl.TextXAlignment = Enum.TextXAlignment.Left
+end
+
+AddInfoLine("Status: Admin", Color3.fromRGB(130, 80, 180))
+AddInfoLine("Real Name: xxxxx", Color3.fromRGB(80, 100, 200))
+AddInfoLine("Country: Indonesian 🇮🇩", Color3.fromRGB(200, 70, 70))
+AddInfoLine("Location: xxxxx", Color3.fromRGB(130, 80, 180))
+AddInfoLine("Region: Jawa Barat", Color3.fromRGB(130, 80, 180))
+AddInfoLine("Capital: JAKARTA", Color3.fromRGB(130, 80, 180))
+AddInfoLine("City: Bekasi", Color3.fromRGB(130, 80, 180))
+AddInfoLine("UID: " .. tostring(LocalPlayer.UserId), Color3.fromRGB(130, 80, 180))
+AddInfoLine("Age: xxxxx", Color3.fromRGB(130, 80, 180))
+
+local StatDivider = Instance.new("Frame", LobbyFrame)
+StatDivider.Size = UDim2.new(1, -20, 0, 1)
+StatDivider.Position = UDim2.new(0, 10, 0, 215)
+StatDivider.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+StatDivider.BorderSizePixel = 0
+
+local SecServerLbl = Instance.new("TextLabel", LobbyFrame)
+SecServerLbl.Size = UDim2.new(1, -20, 0, 20)
+SecServerLbl.Position = UDim2.new(0, 10, 0, 222)
+SecServerLbl.BackgroundTransparency = 1
+SecServerLbl.Font = Enum.Font.Code
+SecServerLbl.Text = "Status Security Server: EASY HACK"
+SecServerLbl.TextColor3 = Color3.fromRGB(0, 255, 0)
+SecServerLbl.TextSize = 13
+SecServerLbl.TextXAlignment = Enum.TextXAlignment.Left
+
+local StaticTimeLbl = Instance.new("TextLabel", LobbyFrame)
+StaticTimeLbl.Size = UDim2.new(1, -20, 0, 20)
+StaticTimeLbl.Position = UDim2.new(0, 10, 0, 242)
+StaticTimeLbl.BackgroundTransparency = 1
+StaticTimeLbl.Font = Enum.Font.Code
+StaticTimeLbl.Text = "Time: --:--:--"
+StaticTimeLbl.TextColor3 = Color3.fromRGB(0, 100, 255)
+StaticTimeLbl.TextSize = 13
+StaticTimeLbl.TextXAlignment = Enum.TextXAlignment.Left
+
+local securityLoopData = {
+    {txt = "EASY HACK", col = Color3.fromRGB(0, 255, 0)},
+    {txt = "MEDIUM HACK", col = Color3.fromRGB(255, 255, 0)},
+    {txt = "HARD HACK", col = Color3.fromRGB(255, 120, 0)},
+    {txt = "IMPOSSIBLE HACK", col = Color3.fromRGB(255, 0, 0)},
+    {txt = "DANGER!", col = Color3.fromRGB(255, 0, 50)}
+}
+
+task.spawn(function()
+    local idx = 1
+    while task.wait(3) do
+        idx = (idx % #securityLoopData) + 1
+        SecServerLbl.Text = "Status Security Server: " .. securityLoopData[idx].txt
+        SecServerLbl.TextColor3 = securityLoopData[idx].col
+    end
+end)
+
+RunService.Heartbeat:Connect(function() StaticTimeLbl.Text = "Time: " .. os.date("%X") end)
+
+-- TAB 2: SGE HUB
+local HubTitle = Instance.new("TextLabel", HubFrame)
+HubTitle.Size = UDim2.new(0, 200, 0, 25)
+HubTitle.Position = UDim2.new(0, 5, 1, -30)
+HubTitle.BackgroundTransparency = 1
+HubTitle.Font = Enum.Font.SourceSansBold
+HubTitle.Text = " SUPER GOD EXECUTOR !!!!"
+HubTitle.TextColor3 = Color3.fromRGB(200, 70, 70)
+HubTitle.TextSize = 16
+HubTitle.TextXAlignment = Enum.TextXAlignment.Left
+
+local PagesBar = Instance.new("Frame", HubFrame)
+PagesBar.Size = UDim2.new(1, 0, 0, 30)
+PagesBar.BackgroundTransparency = 1
+
+local HalamanContainer = {}
+local function CreateCcnPage(num)
+    local g = Instance.new("Frame", HubFrame)
+    g.Size = UDim2.new(1, -10, 0, 280)
+    g.Position = UDim2.new(0, 5, 0, 35)
+    g.BackgroundTransparency = 1
+    g.Visible = (num == 1)
+    local gl = Instance.new("UIGridLayout", g)
+    gl.CellPadding = UDim2.new(0, 5, 0, 5)
+    gl.CellSize = UDim2.new(0, 85, 0, 60)
+    HalamanContainer[num] = g
+    
+    local pBtn = Instance.new("TextButton", PagesBar)
+    pBtn.Size = UDim2.new(0, 55, 0, 22)
+    pBtn.Position = UDim2.new(1, -190 + (num * 60), 0, 4)
+    pBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+    pBtn.Font = Enum.Font.Code
+    pBtn.Text = "Ccn " .. tostring(num)
+    pBtn.TextColor3 = Color3.fromRGB(255, 255, 0)
+    pBtn.TextSize = 11
+
+    pBtn.MouseButton1Click:Connect(function()
+        for i, pageFrame in pairs(HalamanContainer) do pageFrame.Visible = (i == num) end
+    end)
+end
+
+CreateCcnPage(1)
+CreateCcnPage(2)
+CreateCcnPage(3)
+
+local function MakeBtn(pNum, name, color, scrFunc)
+    local b = Instance.new("TextButton", HalamanContainer[pNum])
+    b.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+    b.BorderColor3 = Color3.fromRGB(100, 100, 100)
+    b.Text = name
+    b.TextColor3 = color
+    b.TextSize = 11
+    b.TextWrapped = true
+    b.Font = Enum.Font.SourceSansBold
+    b.MouseButton1Click:Connect(scrFunc)
+end
+
+MakeBtn(1, "Fly Gui", Color3.fromRGB(100, 100, 255), function() _G.CreateNotify("Loading Fly Gui...", "Injecting module"); loadstring(game:HttpGet("https://raw.githubusercontent.com/XNEOFF/FlyGuiV3/main/FlyGuiV3.lua"))() _G.CreateNotify("Executed Successfully", "Loaded") end)
+MakeBtn(1, "c00lGUI", Color3.fromRGB(180, 100, 200), function() loadstring(game:HttpGet("https://raw.githubusercontent.com/cfsmi2/c00lguiv1/refs/heads/main/Main.lua",true))() end)
+MakeBtn(1, "Boombox", Color3.fromRGB(230, 100, 80), function() loadstring(game:HttpGet("https://raw.githubusercontent.com/iK404/Roblox-FE-Boombox/main/FE%20Boombox.lua"))() end)
+MakeBtn(1, "Izx0vi Gui", Color3.fromRGB(120, 100, 180), function() print("Izx0vi Gui later.") end)
+MakeBtn(1, "animation", Color3.fromRGB(255, 0, 255), function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Anti-filing-admin-and-more-67764"))() end)
+MakeBtn(1, "Fe Executor", Color3.fromRGB(67, 50, 255), function() loadstring(game:HttpGet("https://rawscripts.net/raw/Dismantle-Dummy-House-FE-Executor-64538"))() end)
+MakeBtn(1, "Motion", Color3.fromRGB(67, 78, 255), function() loadstring(game:HttpGet("https://raw.githubusercontent.com/GamerScripter/Vectohub/main/Key"))() end)
+MakeBtn(1, "Calculator", Color3.fromRGB(150, 100, 180), function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Calculators-141310"))() end)
+MakeBtn(1, "Ghosthub v1", Color3.fromRGB(100, 100, 200), function() loadstring(game:HttpGet("https://raw.githubusercontent.com/Danster206/Ghost-Hub-Danster206-/refs/heads/main/Ghost%20Hub.lua"))() end)
+MakeBtn(1, "fe audio", Color3.fromRGB(255, 100, 0), function() loadstring(game:HttpGet("https://raw.githubusercontent.com/3-7x/ClosedViz/refs/heads/main/l"))() end)
+MakeBtn(1, "ghost hub keyless", Color3.fromRGB(179, 158, 181), function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Keyless-Ghost-Hub-205099"))() end)
+MakeBtn(1, "Fe decal", Color3.fromRGB(20, 255, 20), function() loadstring(game:HttpGet("https://raw.githubusercontent.com/BaconBABA/script/refs/heads/main/bloxgood.lua"))() end)
+MakeBtn(1, "prank", Color3.fromRGB(200, 100, 50), function() loadstring(game:HttpGet("https://raw.githubusercontent.com/BaconLord/FakeBanPrank/main/script.lua"))() end)
+MakeBtn(1, "Meknoyu Gui", Color3.fromRGB(200, 200, 100), function() loadstring(game:HttpGet("https://pastebin.com/raw/YRftbYHp"))() end)
+MakeBtn(1, "ban hammer", Color3.fromRGB(200, 100, 50), function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-ban-hammer-131641"))() end)
+for i = 16, 18 do MakeBtn(1, "Empty", Color3.fromRGB(200, 50, 50), function() end) end
+MakeBtn(1, "filing Gui", Color3.fromRGB(150, 100, 180), function() loadstring(game:HttpGet("https://raw.githubusercontent.com/infyone/dex/main/main.lua"))() end)
+MakeBtn(1, "Fe server admin", Color3.fromRGB(200, 120, 180), function() loadstring(game:HttpGet("https://raw.githubusercontent.com/ilikeices/script/refs/heads/main/serveradmin.luau"))() end)
+MakeBtn(1, "Keyboard by admin", Color3.fromRGB(180, 100, 180), function() print("Keyboard by admin later.") end)
+for i = 22, 24 do MakeBtn(1, "Empty", Color3.fromRGB(200, 50, 50), function() end) end
+for i = 1, 24 do MakeBtn(2, "Empty P2", Color3.fromRGB(100, 100, 100), function() end) end
+for i = 1, 24 do MakeBtn(3, "Empty P3", Color3.fromRGB(80, 80, 80), function() end) end
+
+-- TAB 3: EXECUTOR
+local BoxExecText = Instance.new("TextBox", ExecutorFrame)
+BoxExecText.Size = UDim2.new(1, -10, 1, -55)
+BoxExecText.Position = UDim2.new(0, 5, 0, 10)
+BoxExecText.BackgroundColor3 = Color3.fromRGB(5, 5, 5)
+BoxExecText.BorderColor3 = Color3.fromRGB(50, 50, 50)
+BoxExecText.ClearTextOnFocus = false
+BoxExecText.MultiLine = true
+BoxExecText.Text = "-- Paste script disini..."
+BoxExecText.TextColor3 = Color3.fromRGB(0, 255, 120)
+BoxExecText.TextSize = 12
+BoxExecText.Font = Enum.Font.Code
+BoxExecText.TextXAlignment = Enum.TextXAlignment.Left
+BoxExecText.TextYAlignment = Enum.TextYAlignment.Top
+
+local BtnLayoutContainer = Instance.new("Frame", ExecutorFrame)
+BtnLayoutContainer.Size = UDim2.new(1, -10, 0, 35)
+BtnLayoutContainer.Position = UDim2.new(0, 5, 1, -40)
+BtnLayoutContainer.BackgroundTransparency = 1
+
+local ClearActionBtn = Instance.new("TextButton", BtnLayoutContainer)
+ClearActionBtn.Size = UDim2.new(0, 100, 0, 30)
+ClearActionBtn.BackgroundColor3 = Color3.fromRGB(140, 30, 30)
+ClearActionBtn.Font = Enum.Font.Code
+ClearActionBtn.Text = "CLEAR"
+ClearActionBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+ClearActionBtn.TextSize = 13
+ClearActionBtn.MouseButton1Click:Connect(function() BoxExecText.Text = "" end)
+
+local RunActionBtn = Instance.new("TextButton", BtnLayoutContainer)
+RunActionBtn.Size = UDim2.new(0, 120, 0, 30)
+RunActionBtn.Position = UDim2.new(0, 105, 0, 0)
+RunActionBtn.BackgroundColor3 = Color3.fromRGB(0, 140, 70)
+RunActionBtn.Font = Enum.Font.Code
+RunActionBtn.Text = "EXECUTE"
+RunActionBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+RunActionBtn.TextSize = 13
+RunActionBtn.MouseButton1Click:Connect(function()
+    _G.CreateNotify("Executing Script...", "Running sandbox code.")
+    local s, err = pcall(function() assert(loadstring(BoxExecText.Text))() end)
+    if s then _G.CreateNotify("Executed Successfully", "Loaded") else warn(err) end
+end)
+
+-- ====================================================
+--   SUPER GOD EXECUTOR VISUAL PANEL (V3.2 FULL)
+--   PART 2: STATUS, SCANNER, CONNECTOR (CODE), CHAT
+-- ====================================================
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+local LocalPlayer = Players.LocalPlayer
+
+if not _G.RegisterTab then
+    warn("[SGE ERROR] Harap jalankan SCRIPT BAGIAN 1 terlebih dahulu!")
+    return
+end
+
+-- Inject Tab Tambahan & Tab Lama
+local StatusFrame = _G.RegisterTab("Status")
+local ScriptFrame = _G.RegisterTab("Script")
+local ConnectorFrame = _G.RegisterTab("Connector")
+local ChatFrame = _G.RegisterTab("SGE Chat")
+
+-- TAB 4: STATUS MONITOR (V3.2 FULL)
+local LeftTable = Instance.new("Frame", StatusFrame)
+LeftTable.Size = UDim2.new(0.5, -4, 1, 0)
+LeftTable.BackgroundTransparency = 1
+
+local RightTable = Instance.new("Frame", StatusFrame)
+RightTable.Size = UDim2.new(0.5, -4, 1, 0)
+RightTable.Position = UDim2.new(0.5, 4, 0, 0)
+RightTable.BackgroundTransparency = 1
+
+local LeftScroller = Instance.new("ScrollingFrame", LeftTable)
+LeftScroller.Size = UDim2.new(1, 0, 1, 0)
+LeftScroller.BackgroundTransparency = 1
+LeftScroller.CanvasSize = UDim2.new(0, 0, 1.6, 0)
+LeftScroller.ScrollBarThickness = 2
+Instance.new("UIListLayout", LeftScroller).Padding = UDim.new(0, 4)
+
+local function WriteStatic(text, color)
+    local l = Instance.new("TextLabel", LeftScroller)
+    l.Size = UDim2.new(1, 0, 0, 14)
+    l.BackgroundTransparency = 1
+    l.Font = Enum.Font.Code
+    l.Text = text
+    l.TextColor3 = color
+    l.TextSize = 11
+    l.TextXAlignment = Enum.TextXAlignment.Left
+end
+
+WriteStatic("[SECURITY MONITOR STATUS]", Color3.fromRGB(255, 0, 0))
+WriteStatic("🟢 EASY HACK", Color3.fromRGB(0, 255, 0))
+WriteStatic("🟡 MEDIUM HACK", Color3.fromRGB(255, 255, 0))
+WriteStatic("🟠 HARD HACK", Color3.fromRGB(255, 120, 0))
+WriteStatic("🔴 IMPOSSIBLE HACK", Color3.fromRGB(255, 0, 0))
+WriteStatic("⚠️ DANGER", Color3.fromRGB(255, 0, 50))
+
+WriteStatic("\n[SERVER PROFILE METRICS]", Color3.fromRGB(0, 255, 255))
+WriteStatic("Server Status   : ONLINE", Color3.fromRGB(0, 255, 0))
+WriteStatic("Security Level  : EASY HACK", Color3.fromRGB(0, 255, 255))
+WriteStatic("Backdoor Status : OPEN", Color3.fromRGB(0, 255, 0))
+WriteStatic("Risk Level      : LOW", Color3.fromRGB(0, 255, 0))
+WriteStatic("Ban Risk        : NONE", Color3.fromRGB(0, 255, 0))
+WriteStatic("Anti Cheat      : DISABLED", Color3.fromRGB(255, 0, 0))
+
+WriteStatic("\n[SYSTEM DIAGNOSTICS]", Color3.fromRGB(255, 255, 255))
+WriteStatic("Version : SGE v3.2 FULL", Color3.fromRGB(255, 255, 0))
+WriteStatic("Scripts Loaded : 48", Color3.fromRGB(255, 255, 255))
+WriteStatic("Player Count : " .. tostring(#Players:GetPlayers()) .. "/20", Color3.fromRGB(255, 255, 255))
+
+local LiveFps = Instance.new("TextLabel", LeftScroller)
+LiveFps.Size = UDim2.new(1, 0, 0, 14)
+LiveFps.BackgroundTransparency = 1
+LiveFps.Font = Enum.Font.Code
+LiveFps.TextColor3 = Color3.fromRGB(0, 255, 150)
+LiveFps.TextSize = 11
+LiveFps.TextXAlignment = Enum.TextXAlignment.Left
+
+local LivePing = Instance.new("TextLabel", LeftScroller)
+LivePing.Size = UDim2.new(1, 0, 0, 14)
+LivePing.BackgroundTransparency = 1
+LivePing.Font = Enum.Font.Code
+LivePing.TextColor3 = Color3.fromRGB(0, 255, 150)
+LivePing.TextSize = 11
+LivePing.TextXAlignment = Enum.TextXAlignment.Left
+
+local fpsCount = 0
+local lastClockTick = os.clock()
+local calculatedFps = 60
+
+RunService.RenderStepped:Connect(function()
+    fpsCount = fpsCount + 1
+    local curTime = os.clock()
+    if curTime - lastClockTick >= 1 then
+        calculatedFps = fpsCount
+        fpsCount = 0
+        lastClockTick = curTime
+    end
+    LiveFps.Text = "FPS    : " .. tostring(calculatedFps)
+    local png = game:GetService("Stats").Network.ServerToClientPing:GetValue()
+    LivePing.Text = "Ping   : " .. string.format("%.0fms", png * 1000)
+end)
+
+WriteStatic("Date    : " .. os.date("%d/%m/%Y"), Color3.fromRGB(0, 255, 100))
+
+local function CreateVisualBar(barName)
+    local tlbl = Instance.new("TextLabel", LeftScroller)
+    tlbl.Size = UDim2.new(1, 0, 0, 14)
+    tlbl.BackgroundTransparency = 1
+    tlbl.Font = Enum.Font.Code
+    tlbl.Text = barName
+    tlbl.TextColor3 = Color3.fromRGB(0, 255, 50)
+    tlbl.TextSize = 10
+    tlbl.TextXAlignment = Enum.TextXAlignment.Left
+
+    local bgBar = Instance.new("Frame", LeftScroller)
+    bgBar.Size = UDim2.new(1, -15, 0, 6)
+    bgBar.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+    bgBar.BorderSizePixel = 0
+
+    local fillBar = Instance.new("Frame", bgBar)
+    fillBar.Size = UDim2.new(0.5, 0, 1, 0)
+    fillBar.BackgroundColor3 = Color3.fromRGB(0, 255, 50)
+    fillBar.BorderSizePixel = 0
+
+    task.spawn(function()
+        while task.wait(1) do TweenService:Create(fillBar, TweenInfo.new(0.3), {Size = UDim2.new(math.random(15, 90)/100, 0, 1, 0)}):Play() end
+    end)
+end
+CreateVisualBar("CPU Usage")
+CreateVisualBar("RAM Usage")
+
+local TerminalFrame = Instance.new("Frame", RightTable)
+TerminalFrame.Size = UDim2.new(1, 0, 1, 0)
+TerminalFrame.BackgroundColor3 = Color3.fromRGB(5, 10, 5)
+TerminalFrame.BorderColor3 = Color3.fromRGB(0, 150, 0)
+Instance.new("UIListLayout", TerminalFrame).Padding = UDim.new(0, 2)
+
+local function PushLog(text)
+    if #TerminalFrame:GetChildren() > 18 then TerminalFrame:GetChildren()[2]:Destroy() end
+    local item = Instance.new("TextLabel", TerminalFrame)
+    item.Size = UDim2.new(1, -5, 0, 14)
+    item.BackgroundTransparency = 1
+    item.Font = Enum.Font.Code
+    item.Text = string.format(" [%s] %s", os.date("%X"), text)
+    item.TextColor3 = Color3.fromRGB(0, 255, 0)
+    item.TextSize = 11
+    item.TextXAlignment = Enum.TextXAlignment.Left
+end
+PushLog("System Linked with V3.2 Base")
+
+-- TAB 5: SCRIPT SCANNER (V3.2 FULL)
+if isfolder and makefolder and not isfolder("SGE_Script") then makefolder("SGE_Script") end
+local ScriptScroller = Instance.new("ScrollingFrame", ScriptFrame)
+ScriptScroller.Size = UDim2.new(1, -10, 1, -45)
+ScriptScroller.Position = UDim2.new(0, 5, 0, 5)
+ScriptScroller.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+ScriptScroller.BorderColor3 = Color3.fromRGB(50, 50, 50)
+ScriptScroller.ScrollBarThickness = 4
+local ScriptLayout = Instance.new("UIGridLayout", ScriptScroller)
+ScriptLayout.CellPadding = UDim2.new(0, 8, 0, 8)
+ScriptLayout.CellSize = UDim2.new(0, 95, 0, 100) 
+
+local RefreshLocalBtn = Instance.new("TextButton", ScriptFrame)
+RefreshLocalBtn.Size = UDim2.new(1, -10, 0, 30)
+RefreshLocalBtn.Position = UDim2.new(0, 5, 1, -35)
+RefreshLocalBtn.BackgroundColor3 = Color3.fromRGB(0, 140, 70)
+RefreshLocalBtn.Font = Enum.Font.SourceSansBold
+RefreshLocalBtn.Text = "REFRESH SGE_SCRIPT FOLDER"
+RefreshLocalBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+
+local function LoadLocalScripts()
+    for _, child in pairs(ScriptScroller:GetChildren()) do if child:IsA("Frame") then child:Destroy() end end
+    if not listfiles then return end
+    local s, files = pcall(function() return listfiles("SGE_Script") end)
+    if s and files then
+        for _, path in pairs(files) do
+            if path:match("%.lua$") or path:match("%.txt$") then
+                local fileName = path:match("([^/\\]+)$") or path
+                local Card = Instance.new("Frame", ScriptScroller)
+                Card.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+                Card.BorderColor3 = Color3.fromRGB(0, 255, 120)
+                local ExecIcon = Instance.new("ImageButton", Card)
+                ExecIcon.Size = UDim2.new(0, 50, 0, 50)
+                ExecIcon.Position = UDim2.new(0.5, -25, 0, 10)
+                ExecIcon.BackgroundTransparency = 1
+                ExecIcon.Image = "rbxassetid://14422101344" 
+                local Title = Instance.new("TextLabel", Card)
+                Title.Size = UDim2.new(1, -4, 0, 30)
+                Title.Position = UDim2.new(0, 2, 1, -35)
+                Title.BackgroundTransparency = 1
+                Title.Font = Enum.Font.Code
+                Title.Text = fileName
+                Title.TextColor3 = Color3.fromRGB(200, 200, 200)
+                Title.TextSize = 11
+                Title.TextWrapped = true
+                ExecIcon.MouseButton1Click:Connect(function()
+                    _G.CreateNotify("Executing!", fileName)
+                    local rs, c = pcall(function() return readfile(path) end)
+                    if rs then loadstring(c)() end
+                end)
+            end
+        end
+    end
+end
+RefreshLocalBtn.MouseButton1Click:Connect(LoadLocalScripts)
+LoadLocalScripts()
+
+-- TAB 6: CONNECTOR (NEW FEATURE W/ CODE VERIFICATION)
+local ConnectTitle = Instance.new("TextLabel", ConnectorFrame)
+ConnectTitle.Size = UDim2.new(1, -10, 0, 30)
+ConnectTitle.Position = UDim2.new(0, 10, 0, 5)
+ConnectTitle.BackgroundTransparency = 1
+ConnectTitle.Font = Enum.Font.Code
+ConnectTitle.Text = "== SHARE SCRIPT WITH VERIFICATION CODE =="
+ConnectTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+ConnectTitle.TextSize = 13
+ConnectTitle.TextXAlignment = Enum.TextXAlignment.Left
+
+local CodeOutput = Instance.new("TextBox", ConnectorFrame)
+CodeOutput.Size = UDim2.new(1, -20, 0, 40)
+CodeOutput.Position = UDim2.new(0, 10, 0, 130)
+CodeOutput.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+CodeOutput.BorderColor3 = Color3.fromRGB(40, 40, 40)
+CodeOutput.Text = "[ Click button above to generate share code ]"
+CodeOutput.TextColor3 = Color3.fromRGB(0, 255, 150)
+CodeOutput.TextSize = 12
+CodeOutput.Font = Enum.Font.Code
+CodeOutput.TextEditable = false
+
+local function SetupCopyBtn(parent, yPos, xPos, text, code)
+    local btn = Instance.new("TextButton", parent)
+    btn.Size = UDim2.new(0, 170, 0, 35)
+    btn.Position = UDim2.new(0, xPos, 0, yPos)
+    btn.BackgroundColor3 = Color3.fromRGB(30, 30, 120)
+    btn.Text = text
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.Font = Enum.Font.SourceSansBold
+    
+    btn.MouseButton1Click:Connect(function()
+        CodeOutput.Text = "VERIFICATION CODE: " .. code
+        if setclipboard then setclipboard(code) end
+        local old = btn.Text
+        btn.Text = "COPIED TO CLIPBOARD!"
+        task.delay(1.5, function() btn.Text = old end)
+    end)
+end
+
+SetupCopyBtn(ConnectorFrame, 40, 10, "Share Ghosthub v1", "sge_gg123")
+SetupCopyBtn(ConnectorFrame, 40, 190, "Share c00lGUI", "sge_12345bn")
+SetupCopyBtn(ConnectorFrame, 85, 10, "Share Meknoyu Gui", "sge_mek99")
+SetupCopyBtn(ConnectorFrame, 85, 190, "Share SGE Main Code", "sge_main_v3")
+
+-- TAB 7: SGE CHAT (NEW FEATURE)
+local ChatScroll = Instance.new("ScrollingFrame", ChatFrame)
+ChatScroll.Size = UDim2.new(1, -10, 1, -65)
+ChatScroll.Position = UDim2.new(0, 5, 0, 10)
+ChatScroll.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+ChatScroll.BorderColor3 = Color3.fromRGB(40, 40, 40)
+ChatScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+ChatScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+ChatScroll.ScrollBarThickness = 3
+Instance.new("UIListLayout", ChatScroll).Padding = UDim.new(0, 4)
+
+local ChatBoxInput = Instance.new("TextBox", ChatFrame)
+ChatBoxInput.Size = UDim2.new(1, -95, 0, 35)
+ChatBoxInput.Position = UDim2.new(0, 5, 1, -45)
+ChatBoxInput.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+ChatBoxInput.BorderColor3 = Color3.fromRGB(50, 50, 50)
+ChatBoxInput.Text = "Ketik pesan disini..."
+ChatBoxInput.TextColor3 = Color3.fromRGB(200, 200, 200)
+ChatBoxInput.Font = Enum.Font.SourceSans
+ChatBoxInput.TextSize = 14
+ChatBoxInput.TextXAlignment = Enum.TextXAlignment.Left
+
+local SendMsgBtn = Instance.new("TextButton", ChatFrame)
+SendMsgBtn.Size = UDim2.new(0, 80, 0, 35)
+SendMsgBtn.Position = UDim2.new(1, -85, 1, -45)
+SendMsgBtn.BackgroundColor3 = Color3.fromRGB(200, 30, 30)
+SendMsgBtn.Text = "KIRIM"
+SendMsgBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+SendMsgBtn.Font = Enum.Font.SourceSansBold
+
+local function AddChatLog(user, text)
+    local msg = Instance.new("TextLabel", ChatScroll)
+    msg.Size = UDim2.new(1, -10, 0, 20)
+    msg.BackgroundTransparency = 1
+    msg.Font = Enum.Font.Code
+    msg.Text = string.format(" [%s]: %s", user, text)
+    msg.TextSize = 12
+    msg.TextXAlignment = Enum.TextXAlignment.Left
+    msg.TextColor3 = (user == LocalPlayer.Name) and Color3.fromRGB(0, 255, 100) or Color3.fromRGB(255, 255, 255)
+end
+
+AddChatLog("System", "SGE Chat Room Secure Connected.")
+AddChatLog("Meknoyu", "Bro, kirim code ghosthub dong.")
+
+SendMsgBtn.MouseButton1Click:Connect(function()
+    local text = ChatBoxInput.Text
+    if text ~= "" and text ~= "Ketik pesan disini..." then
+        AddChatLog(LocalPlayer.Name, text)
+        ChatBoxInput.Text = ""
+        
+        if text:lower():match("ghosthub") or text:lower():match("minta") then
+            task.delay(1, function() AddChatLog("Meknoyu", "Thanks, ntar gua masukin kodenya 'sge_gg123'") end)
+        end
+    end
+end)
+
+_G.CreateNotify("V3.2 Full Patched", "Connector & Chat added safely!")
+
+-- ====================================================
+--   PATCH: MODE SYSTEM & SGE_MODE FOLDER (PART 3)
+-- ====================================================
+
+task.spawn(function()
+    -- 1. Setup Folder SGE_Mode
+    if isfolder and makefolder and not isfolder("SGE_Mode") then
+        makefolder("SGE_Mode")
+        _G.CreateNotify("System", "Folder 'SGE_Mode' berhasil dibuat!")
+    end
+
+    -- 2. Inject Tab "Mode"
+    local ModeFrame = _G.RegisterTab("Mode")
+    
+    local ModeScroller = Instance.new("ScrollingFrame", ModeFrame)
+    ModeScroller.Size = UDim2.new(1, -10, 1, -45)
+    ModeScroller.Position = UDim2.new(0, 5, 0, 5)
+    ModeScroller.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+    ModeScroller.BorderColor3 = Color3.fromRGB(0, 200, 255)
+    ModeScroller.ScrollBarThickness = 4
+    local ModeLayout = Instance.new("UIGridLayout", ModeScroller)
+    ModeLayout.CellPadding = UDim2.new(0, 8, 0, 8)
+    ModeLayout.CellSize = UDim2.new(0, 95, 0, 100)
+
+    local RefreshModeBtn = Instance.new("TextButton", ModeFrame)
+    RefreshModeBtn.Size = UDim2.new(1, -10, 0, 30)
+    RefreshModeBtn.Position = UDim2.new(0, 5, 1, -35)
+    RefreshModeBtn.BackgroundColor3 = Color3.fromRGB(0, 100, 200)
+    RefreshModeBtn.Font = Enum.Font.SourceSansBold
+    RefreshModeBtn.Text = "SCAN SGE_MODE FOLDER"
+    RefreshModeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+
+    -- 3. Fungsi Load Mode
+    local function LoadModeScripts()
+        for _, child in pairs(ModeScroller:GetChildren()) do if child:IsA("Frame") then child:Destroy() end end
+        if not listfiles then return end
+        
+        local success, files = pcall(function() return listfiles("SGE_Mode") end)
+        if success and files then
+            for _, path in pairs(files) do
+                if path:match("%.lua$") or path:match("%.txt$") then
+                    local fileName = path:match("([^/\\]+)$")
+                    local Card = Instance.new("Frame", ModeScroller)
+                    Card.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+                    Card.BorderColor3 = Color3.fromRGB(0, 200, 255)
+                    
+                    local Icon = Instance.new("TextButton", Card)
+                    Icon.Size = UDim2.new(0, 50, 0, 50)
+                    Icon.Position = UDim2.new(0.5, -25, 0, 10)
+                    Icon.BackgroundColor3 = Color3.fromRGB(0, 150, 255)
+                    Icon.Text = "RUN"
+                    Icon.TextColor3 = Color3.fromRGB(255, 255, 255)
+                    Icon.Font = Enum.Font.Code
+                    
+                    local Title = Instance.new("TextLabel", Card)
+                    Title.Size = UDim2.new(1, -4, 0, 30)
+                    Title.Position = UDim2.new(0, 2, 1, -35)
+                    Title.BackgroundTransparency = 1
+                    Title.Font = Enum.Font.Code
+                    Title.Text = fileName
+                    Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+                    Title.TextSize = 10
+                    
+                    Icon.MouseButton1Click:Connect(function()
+                        _G.CreateNotify("Executing Mode", fileName)
+                        local rs, c = pcall(function() return readfile(path) end)
+                        if rs then loadstring(c)() end
+                    end)
+                end
+            end
+        end
+    end
+
+    RefreshModeBtn.MouseButton1Click:Connect(LoadModeScripts)
+    LoadModeScripts()
+    _G.CreateNotify("Mode System Ready", "Folder 'SGE_Mode' terintegrasi!")
+end)
+
+-- ====================================================
+--   SUPER GOD EXECUTOR VISUAL PANEL
+--   PART 4: ADD-ONS (INFO & SETTINGS)
+-- ====================================================
+
+-- Keamanan: Memastikan fungsi pembuat Tab lu sudah termuat
+if not _G.RegisterTab then
+    warn("[SGE ERROR] Sistem utama belum dimuat!")
+    return
+end
+
+-- ====================================================
+--   1. TAB SETTINGS (PENGATURAN PERFORMA)
+-- ====================================================
+local SettingsFrame = _G.RegisterTab("Settings")
+
+local SettingsScroller = Instance.new("ScrollingFrame", SettingsFrame)
+SettingsScroller.Size = UDim2.new(1, -10, 1, -10)
+SettingsScroller.Position = UDim2.new(0, 5, 0, 5)
+SettingsScroller.BackgroundTransparency = 1
+SettingsScroller.ScrollBarThickness = 3
+Instance.new("UIListLayout", SettingsScroller).Padding = UDim.new(0, 10)
+
+-- Fungsi pembantu untuk membuat tombol pengaturan dengan cepat
+local function CreateSettingButton(name, color, callback)
+    local btn = Instance.new("TextButton", SettingsScroller)
+    btn.Size = UDim2.new(1, -10, 0, 35)
+    btn.BackgroundColor3 = color
+    btn.Font = Enum.Font.SourceSansBold
+    btn.Text = name
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.TextSize = 13
+    btn.MouseButton1Click:Connect(callback)
+end
+
+-- Pengaturan 1: Mode Grafik Rendah
+CreateSettingButton("PERFORMANCE: Low Graphics Mode", Color3.fromRGB(50, 100, 200), function()
+    -- Memaksa pengaturan grafis ke tingkat paling rendah
+    settings().Rendering.QualityLevel = Enum.QualityLevel.Level01
+    if _G.CreateNotify then _G.CreateNotify("Settings", "Grafik diturunkan ke Level 1") end
+end)
+
+-- Pengaturan 2: Hapus Tekstur Peta (FPS Boost)
+CreateSettingButton("PERFORMANCE: FPS Boost (Hapus Tekstur)", Color3.fromRGB(200, 100, 50), function()
+    -- Mengubah semua material bangunan di peta menjadi SmoothPlastic agar ringan
+    for _, v in pairs(workspace:GetDescendants()) do
+        if v:IsA("BasePart") and not v.Parent:FindFirstChild("Humanoid") then
+            v.Material = Enum.Material.SmoothPlastic
+        end
+    end
+    if _G.CreateNotify then _G.CreateNotify("Settings", "Tekstur peta telah dihapus!") end
+end)
+
+-- Pengaturan 3: Tutup SGE
+CreateSettingButton("SYSTEM: Destroy GUI (Tutup Total)", Color3.fromRGB(200, 50, 50), function()
+    if _G.SGE_ScreenGui then _G.SGE_ScreenGui:Destroy() end
+end)
+
+
+-- ====================================================
+--   2. TAB INFO (COPYRIGHT & PROFILE)
+-- ====================================================
+local InfoFrame = _G.RegisterTab("Info")
+
+-- Membuat wadah kotak khusus untuk foto dan teks
+local InfoContainer = Instance.new("Frame", InfoFrame)
+InfoContainer.Size = UDim2.new(1, -20, 0, 100)
+InfoContainer.Position = UDim2.new(0, 10, 0, 20)
+InfoContainer.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+InfoContainer.BorderColor3 = Color3.fromRGB(50, 50, 50)
+Instance.new("UICorner", InfoContainer).CornerRadius = UDim.new(0, 8) -- Bikin sudutnya membulat sedikit
+
+-- Foto Senyum di sebelah kiri
+local ProfilePic = Instance.new("ImageLabel", InfoContainer)
+ProfilePic.Size = UDim2.new(0, 80, 0, 80)
+ProfilePic.Position = UDim2.new(0, 10, 0, 10)
+ProfilePic.BackgroundTransparency = 1
+
+-- SISTEM MODIFIKASI: Manggil file png dari workspace Delta
+if getcustomasset then
+    ProfilePic.Image = getcustomasset("senyum.png")
+else
+    ProfilePic.Image = "rbxasset://textures/face.png"
+end
+
+-- Teks Hak Cipta di sebelah kanan foto
+local InfoText = Instance.new("TextLabel", InfoContainer)
+InfoText.Size = UDim2.new(1, -110, 1, -20)
+InfoText.Position = UDim2.new(0, 100, 0, 10)
+InfoText.BackgroundTransparency = 1
+InfoText.Font = Enum.Font.SourceSansBold
+InfoText.Text = "SGE™ ©2016 izx0vi\nThis script was created by izx0vi and already has its rightful owner.\nSubcribe to Chanel @izx0vi :D\nWiki Link: https://raw.githubusercontent.com/Izx0vi/SGE-Wiki/d6021b4ce4c20b95357b9a502abaf6cd045fb703/SGE%20Wiki"
+InfoText.TextColor3 = Color3.fromRGB(255, 255, 255)
+InfoText.TextSize = 14
+InfoText.TextXAlignment = Enum.TextXAlignment.Left
+InfoText.TextYAlignment = Enum.TextYAlignment.Center
+InfoText.TextWrapped = true
